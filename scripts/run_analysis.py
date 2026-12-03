@@ -94,18 +94,20 @@ def main() -> None:
         best,
     )
     retrieval_ranks.to_csv(output_dir / "compound_retrieval_ranks.csv", index=False)
+    median_rank = retrieval_ranks["best_target_rank"].median()
     print("\nTop 10 best-retrieved compounds (lowest active-target rank):")
     print(retrieval_ranks.head(10).to_string(index=False))
-    print("\n10 worst-ranked compounds with the highest signal magnitude:")
+    print("\n10 highest-signal compounds among the worse-than-median rank half:")
     print(
-        retrieval_ranks.sort_values(
-            ["best_target_rank", "signal_magnitude", "compound"],
+        retrieval_ranks.loc[
+            retrieval_ranks["best_target_rank"].ge(median_rank)
+        ].sort_values(
+            ["signal_magnitude", "best_target_rank", "compound"],
             ascending=[False, False, True],
         )
         .head(10)
         .to_string(index=False)
     )
-    median_rank = retrieval_ranks["best_target_rank"].median()
     near_median = (
         retrieval_ranks.assign(
             _median_distance=(retrieval_ranks["best_target_rank"] - median_rank).abs()
