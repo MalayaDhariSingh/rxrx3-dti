@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "bootstrap_samples": 2000,
+  "confidence": 0.95,
+  "alignments": [
+    {
+      "name": "none",
+      "mode": "none",
+      "batch_col": "experiment_plate"
+    },
+    {
+      "name": "center",
+      "mode": "center",
+      "batch_col": "experiment_plate"
+    },
+    {
+      "name": "center_scale",
+      "mode": "center_scale",
+      "batch_col": "experiment_plate"
+    },
+    {
+      "name": "pca_control",
+      "mode": "pca_control",
+      "batch_col": "experiment_plate"
+    },
+    {
+      "name": "pca_cs",
+      "mode": "pca_cs",
+      "batch_col": "experiment_name"
+    }
+  ],
+  "concentration_strategies": [
+    "max",
+    "mean",
+    "max_signal",
+    "signal_weighted",
+    "single"
+  ],
+  "similarities": [
+    "cosine",
+    "abs_cosine"
+  ]
+}

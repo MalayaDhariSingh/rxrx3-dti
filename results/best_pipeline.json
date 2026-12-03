@@ -1,0 +1,18 @@
+{
+  "alignment": "pca_cs",
+  "mode": "pca_cs",
+  "batch_col": "experiment_name",
+  "strategy": "single",
+  "concentration": "single_1",
+  "similarity": "cosine",
+  "selected_concentration": 1.0,
+  "n_compounds": 484,
+  "mean_average_precision": 0.26471370738849476,
+  "ap_ci_lower": 0.24450504306022908,
+  "ap_ci_upper": 0.28545969906422386,
+  "median_average_precision": 0.17745215311004783,
+  "mean_auc_roc": 0.5342858521350262,
+  "auc_ci_lower": 0.5112783374052186,
+  "auc_ci_upper": 0.5566997630920072,
+  "median_auc_roc": 0.525
+}
