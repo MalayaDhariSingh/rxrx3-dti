@@ -1,0 +1,64 @@
+{
+  "config": {
+    "alignment": "PCA-CS, PCA fitted on all EMPTY_control wells; per-experiment scaling on controls",
+    "aggregation": "mean by perturbation and concentration; mean over concentrations for genes",
+    "dti_similarity": "absolute cosine",
+    "dti_concentration_scoring": "elementwise maximum score across the eight official concentrations",
+    "activity_threshold_nM": 1000,
+    "inactivity_threshold_nM": 10000,
+    "minimum_negatives": 20,
+    "seeds": 100,
+    "random_seed_schedule": "0 through 99"
+  },
+  "n_dti_runs": 100,
+  "max_concentration_dti": {
+    "openphenom_macro_ap_mean_over_seeds": 0.2743660794254562,
+    "openphenom_macro_ap_sd_over_seeds": 0.016542597510862476,
+    "openphenom_macro_ap_seed_mean_95ci": [
+      0.27108366918515236,
+      0.27764848966576006
+    ],
+    "random_macro_ap_mean_over_seeds": 0.2212101849639361,
+    "random_macro_ap_sd_over_seeds": 0.006111296892521732,
+    "random_macro_ap_seed_mean_95ci": [
+      0.21999757107495171,
+      0.2224227988529205
+    ],
+    "difference_from_paper_ap_mean": -0.0026339205745438132,
+    "paper_openphenom_ap_reference_mean": 0.277,
+    "paper_openphenom_ap_reference_sd": 0.016,
+    "within_two_reported_sd": true
+  },
+  "gene_gene": [
+    {
+      "source": "CORUM",
+      "n_null_pairs": 270480,
+      "n_relationships": 1209,
+      "recall": 0.325889164598842
+    },
+    {
+      "source": "HuMAP",
+      "n_null_pairs": 270480,
+      "n_relationships": 958,
+      "recall": 0.3883089770354906
+    },
+    {
+      "source": "Reactome",
+      "n_null_pairs": 270480,
+      "n_relationships": 569,
+      "recall": 0.1704745166959578
+    },
+    {
+      "source": "SIGNOR",
+      "n_null_pairs": 270480,
+      "n_relationships": 495,
+      "recall": 0.1555555555555555
+    },
+    {
+      "source": "StringDB",
+      "n_null_pairs": 270480,
+      "n_relationships": 1737,
+      "recall": 0.2964881980426022
+    }
+  ]
+}

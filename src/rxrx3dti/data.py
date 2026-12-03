@@ -7,11 +7,13 @@ import numbers
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 from huggingface_hub import HfApi, hf_hub_download
 
 DATASET_ID = "recursionpharma/rxrx3-core"
+QUERY_CONCENTRATIONS = (0.0025, 0.01, 0.025, 0.1, 0.25, 1.0, 2.5, 10.0)
 OFFICIAL_ANNOTATION_URL = (
     "https://raw.githubusercontent.com/recursionpharma/EFAAR_benchmarking/"
     "trunk/efaar_benchmarking/benchmark_annotations/compound_gene_interactions.csv"
@@ -229,3 +231,103 @@ def write_audit(
 def list_dataset_files() -> list[str]:
     """Return repository paths from the Hugging Face dataset repository."""
     return HfApi().list_repo_files(DATASET_ID, repo_type="dataset")
+
+
+def load_well_data(
+    raw_dir: str | Path = "data/raw",
+) -> tuple[np.ndarray, pd.DataFrame, list[str]]:
+    """Load per-well OpenPhenom features and aligned metadata."""
+    from rxrx3dti.aggregate import aggregate_wells, perturbation_label
+
+    raw_path = Path(raw_dir)
+    metadata = pd.read_csv(raw_path / "metadata_rxrx3_core.csv", low_memory=False)
+    embedding_rows = pd.read_parquet(raw_path / "OpenPhenom_rxrx3_core_embeddings.parquet")
+    features, metadata, feature_columns = aggregate_wells(embedding_rows, metadata)
+    metadata["perturbation"] = metadata["treatment"].map(perturbation_label)
+    return features, metadata, feature_columns
+
+
+def prepare_map(
+    *,
+    alignment: str = "pca_cs",
+    raw_dir: str | Path = "data/raw",
+    batch_col: str = "experiment_name",
+    control_key: str = "EMPTY_control",
+) -> tuple[Any, pd.DataFrame]:
+    """Run the official Embed/Filter/Align/Aggregate preparation for one alignment."""
+    from rxrx3dti.align import align_embeddings
+    from rxrx3dti.aggregate import aggregate_perturbations
+
+    well_features, metadata, feature_columns = load_well_data(raw_dir)
+    if batch_col == "experiment_plate":
+        metadata[batch_col] = (
+            metadata["experiment_name"].astype(str)
+            + "_"
+            + metadata["plate"].astype(str)
+        )
+    aligned = align_embeddings(
+        well_features,
+        metadata,
+        alignment,
+        control_key=control_key,
+        batch_col=batch_col,
+    )
+    profiles, profile_metadata = aggregate_perturbations(
+        aligned,
+        metadata,
+        feature_columns=feature_columns,
+    )
+    keep = profile_metadata["concentration"].isin(QUERY_CONCENTRATIONS) | profile_metadata[
+        "concentration"
+    ].isna()
+    return profiles[keep.to_numpy()], profile_metadata.loc[keep].reset_index(drop=True)
+
+
+def load_or_prepare_cached_map(
+    *,
+    alignment: str = "pca_cs",
+    batch_col: str = "experiment_name",
+    raw_dir: str | Path = "data/raw",
+    processed_dir: str | Path = "data/processed",
+    force: bool = False,
+) -> tuple[np.ndarray, pd.DataFrame]:
+    """Load or create the compact aggregated map used by benchmarks and the app."""
+    processed_path = Path(processed_dir)
+    processed_path.mkdir(parents=True, exist_ok=True)
+    cache_key = alignment if batch_col == "experiment_name" else f"{alignment}_{batch_col}"
+    feature_path = processed_path / f"{cache_key}_features.npy"
+    metadata_path = processed_path / f"{cache_key}_metadata.parquet"
+    if not force and feature_path.exists() and metadata_path.exists():
+        return np.load(feature_path, mmap_mode="r"), pd.read_parquet(metadata_path)
+    features, metadata = prepare_map(
+        alignment=alignment,
+        raw_dir=raw_dir,
+        batch_col=batch_col,
+    )
+    save_cached_map(
+        features,
+        metadata,
+        alignment=alignment,
+        batch_col=batch_col,
+        processed_dir=processed_path,
+    )
+    return np.load(feature_path, mmap_mode="r"), metadata
+
+
+def save_cached_map(
+    features: np.ndarray,
+    metadata: pd.DataFrame,
+    *,
+    alignment: str,
+    batch_col: str,
+    processed_dir: str | Path = "data/processed",
+) -> tuple[Path, Path]:
+    """Persist processed profiles for repeatable analyses and the Streamlit demo."""
+    processed_path = Path(processed_dir)
+    processed_path.mkdir(parents=True, exist_ok=True)
+    cache_key = alignment if batch_col == "experiment_name" else f"{alignment}_{batch_col}"
+    feature_path = processed_path / f"{cache_key}_features.npy"
+    metadata_path = processed_path / f"{cache_key}_metadata.parquet"
+    np.save(feature_path, np.asarray(features, dtype=np.float32))
+    metadata.to_parquet(metadata_path, index=False)
+    return feature_path, metadata_path
