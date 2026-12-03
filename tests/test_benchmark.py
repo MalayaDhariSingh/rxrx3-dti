@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from rxrx3dti.align import align_embeddings, cosine_scores
@@ -21,6 +22,7 @@ from rxrx3dti.learned_metric import (
     split_compound_clusters,
     split_genes,
     train_two_tower,
+    validate_split_manifest,
 )
 from rxrx3dti.validation import gene_label_permutation_null, summarize_permutation_null
 
@@ -311,6 +313,59 @@ def test_gene_split_is_disjoint():
         [f"G{i}" for i in range(20)], seed=7
     )
     assert_split_disjoint(train, validation, test)
+
+
+def test_saved_learned_split_manifest_is_validated_and_reused():
+    plan = {
+        "seed": 0,
+        "gene_disjoint": {
+            "train_genes": ["G1", "G2"],
+            "validation_genes": ["G3", "G4"],
+            "test_genes": ["G5", "G6"],
+        },
+        "compound_cluster": {
+            "train_cluster_ids": [0],
+            "validation_cluster_ids": [1],
+            "test_cluster_ids": [2],
+            "train_compounds": ["C1", "C2"],
+            "validation_compounds": ["C3", "C4"],
+            "test_compounds": ["C5", "C6"],
+        },
+    }
+    manifest = [plan, {"split": "gene_disjoint", "seed": 0}]
+    validated = validate_split_manifest(
+        manifest,
+        genes={f"G{i}" for i in range(1, 7)},
+        compounds={f"C{i}" for i in range(1, 7)},
+        seed_count=1,
+    )
+    assert validated[0]["compound_cluster"]["test_compounds"] == ["C5", "C6"]
+    invalid = {**plan, "compound_cluster": {**plan["compound_cluster"]}}
+    invalid["compound_cluster"]["test_compounds"] = ["C3", "C5"]
+    with pytest.raises(AssertionError):
+        validate_split_manifest(
+            [invalid],
+            genes={f"G{i}" for i in range(1, 7)},
+            compounds={f"C{i}" for i in range(1, 7)},
+            seed_count=1,
+        )
+    missing_gene = {**plan, "gene_disjoint": {**plan["gene_disjoint"]}}
+    missing_gene["gene_disjoint"]["test_genes"] = ["G5"]
+    with pytest.raises(ValueError, match="does not cover current genes"):
+        validate_split_manifest(
+            [missing_gene],
+            genes={f"G{i}" for i in range(1, 7)},
+            compounds={f"C{i}" for i in range(1, 7)},
+            seed_count=1,
+        )
+    wrong_seed = {**plan, "seed": 1}
+    with pytest.raises(ValueError, match="outside the requested range"):
+        validate_split_manifest(
+            [wrong_seed],
+            genes={f"G{i}" for i in range(1, 7)},
+            compounds={f"C{i}" for i in range(1, 7)},
+            seed_count=1,
+        )
 
 
 def test_compound_similarity_clusters_are_held_out_as_groups():

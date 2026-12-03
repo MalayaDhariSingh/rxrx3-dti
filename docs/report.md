@@ -74,7 +74,12 @@ for the seed mean.
 | Gene-disjoint | Two-tower | 0.207138 ± 0.020853 | [0.181246, 0.233030] |
 | Gene-disjoint | Popularity | 0.064549 ± 0.003563 | [0.060125, 0.068973] |
 | Gene-disjoint | Best Phase 2 | 0.219196 ± 0.018405 | [0.196344, 0.242049] |
-| Gene-disjoint | Random | 0.179909 ± 0.011749 | [0.165321, 0.194497] |
+| Gene-disjoint | Random | 0.179909 ± 0.011749 | [0.165321, 0.194496] |
+
+The checked-in `results/learned_metric_splits.json` records the compound-cluster
+and gene partitions for all five seeds. The runner validates coverage and
+disjointness, then reuses those partitions so small floating-point changes do
+not reshuffle compounds near the clustering threshold.
 
 The paired two-tower-minus-Phase-2 difference is **+0.041418** (95% CI
 **[0.011992, 0.070845]**) on the compound-cluster split and **−0.012059**
@@ -98,7 +103,7 @@ fractions.
 | Group | n | Rank cutoff | Observed fraction | Null mean | Null 95% interval |
 |---|---:|---:|---:|---:|---:|
 | All compounds | 484 | ≤10 | 0.086777 | 0.037531 | [0.020661, 0.057851] |
-| All compounds | 484 | ≤37 | 0.163223 | 0.128128 | [0.097107, 0.159142] |
+| All compounds | 484 | ≤37 | 0.163223 | 0.128128 | [0.097107, 0.159143] |
 | Single-target | 203 | ≤10 | 0.073892 | 0.013640 | [0.000000, 0.034483] |
 | Single-target | 203 | ≤37 | 0.093596 | 0.050360 | [0.024631, 0.083744] |
 

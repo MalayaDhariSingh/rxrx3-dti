@@ -26,6 +26,7 @@ from rxrx3dti.learned_metric import (
     split_compound_clusters,
     split_genes,
     train_two_tower,
+    validate_split_manifest,
 )
 
 
@@ -388,13 +389,28 @@ def main(seed_count: int = 5, epochs: int = 40) -> None:
         strategy="mean",
         signal_magnitudes=baseline_signals,
     )
-    clusters = cluster_compounds(baseline_compounds, similarity_threshold=0.98)
     all_genes = set(truth["gene_symbol"].astype(str)) & set(
         baseline_metadata.loc[
             baseline_metadata["perturbation_type"].eq("CRISPR"), "perturbation"
         ].astype(str)
     )
     annotated_compounds = set(truth["treatment"].astype(str))
+    split_manifest_path = Path("results/learned_metric_splits.json")
+    saved_splits = (
+        validate_split_manifest(
+            json.loads(split_manifest_path.read_text(encoding="utf-8")),
+            genes=all_genes,
+            compounds=baseline_compounds.keys(),
+            seed_count=seed_count,
+        )
+        if split_manifest_path.exists()
+        else None
+    )
+    clusters = (
+        None
+        if saved_splits is not None
+        else cluster_compounds(baseline_compounds, similarity_threshold=0.98)
+    )
     configs = []
     for alignment in ablation_config["alignments"]:
         for strategy in ablation_config["concentration_strategies"]:
@@ -417,19 +433,19 @@ def main(seed_count: int = 5, epochs: int = 40) -> None:
     all_rows = []
     split_details = []
     for seed in range(seed_count):
-        train_genes, validation_genes, test_genes = split_genes(
-            sorted(all_genes), seed=seed
-        )
-        (
-            train_compounds,
-            validation_compounds,
-            test_compounds,
-            train_clusters,
-            validation_clusters,
-            test_clusters,
-        ) = split_compound_clusters(clusters, seed=seed)
-        split_details.append(
-            {
+        if saved_splits is None:
+            train_genes, validation_genes, test_genes = split_genes(
+                sorted(all_genes), seed=seed
+            )
+            (
+                train_compounds,
+                validation_compounds,
+                test_compounds,
+                train_clusters,
+                validation_clusters,
+                test_clusters,
+            ) = split_compound_clusters(clusters, seed=seed)
+            split_plan = {
                 "seed": seed,
                 "gene_disjoint": {
                     "train_genes": sorted(train_genes),
@@ -445,7 +461,17 @@ def main(seed_count: int = 5, epochs: int = 40) -> None:
                     "test_compounds": sorted(test_compounds),
                 },
             }
-        )
+        else:
+            split_plan = saved_splits[seed]
+            gene_split = split_plan["gene_disjoint"]
+            compound_split = split_plan["compound_cluster"]
+            train_genes = set(gene_split["train_genes"])
+            validation_genes = set(gene_split["validation_genes"])
+            test_genes = set(gene_split["test_genes"])
+            train_compounds = set(compound_split["train_compounds"])
+            validation_compounds = set(compound_split["validation_compounds"])
+            test_compounds = set(compound_split["test_compounds"])
+        split_details.append(split_plan)
         for split_name, split_args in [
             (
                 "gene_disjoint",

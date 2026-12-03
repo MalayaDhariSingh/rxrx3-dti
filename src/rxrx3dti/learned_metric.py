@@ -32,6 +32,90 @@ def assert_split_disjoint(
         raise AssertionError("Validation and test splits overlap")
 
 
+def validate_split_manifest(
+    records: Sequence[Mapping[str, object]],
+    *,
+    genes: Collection[str],
+    compounds: Collection[str],
+    seed_count: int,
+) -> dict[int, dict[str, object]]:
+    """Validate and normalize the saved cold-start split plan."""
+    if seed_count < 1:
+        raise ValueError("seed_count must be positive")
+    plans: dict[int, dict[str, object]] = {}
+    for record in records:
+        if "gene_disjoint" not in record or "compound_cluster" not in record:
+            continue
+        seed = int(record["seed"])
+        if seed in plans:
+            raise ValueError(f"Duplicate saved split plan for seed {seed}")
+        if not 0 <= seed < seed_count:
+            raise ValueError(f"Saved split seed {seed} is outside the requested range")
+        gene_groups_raw = record["gene_disjoint"]
+        compound_groups_raw = record["compound_cluster"]
+        if not isinstance(gene_groups_raw, Mapping) or not isinstance(
+            compound_groups_raw, Mapping
+        ):
+            raise ValueError("Saved gene and compound split groups must be mappings")
+
+        def read_group(section: Mapping[str, object], key: str) -> list[str]:
+            values = section.get(key)
+            if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+                raise ValueError(f"Saved split group {key!r} must be a sequence")
+            names = list(map(str, values))
+            if not names or len(set(names)) != len(names):
+                raise ValueError(f"Saved split group {key!r} must be non-empty and unique")
+            return sorted(names)
+
+        gene_groups = {
+            key: read_group(gene_groups_raw, key)
+            for key in ("train_genes", "validation_genes", "test_genes")
+        }
+        compound_groups = {
+            key: read_group(compound_groups_raw, key)
+            for key in ("train_compounds", "validation_compounds", "test_compounds")
+        }
+        cluster_groups = {}
+        for key in ("train_cluster_ids", "validation_cluster_ids", "test_cluster_ids"):
+            values = compound_groups_raw.get(key)
+            if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+                raise ValueError(f"Saved split group {key!r} must be a sequence")
+            cluster_ids = list(map(int, values))
+            if not cluster_ids or len(set(cluster_ids)) != len(cluster_ids):
+                raise ValueError(
+                    f"Saved split group {key!r} must be non-empty and unique"
+                )
+            cluster_groups[key] = sorted(cluster_ids)
+
+        gene_sets = [set(gene_groups[key]) for key in gene_groups]
+        compound_sets = [set(compound_groups[key]) for key in compound_groups]
+        assert_split_disjoint(*gene_sets)
+        assert_split_disjoint(*compound_sets)
+        if set.union(*gene_sets) != set(map(str, genes)):
+            raise ValueError(f"Saved gene split for seed {seed} does not cover current genes")
+        if set.union(*compound_sets) != set(map(str, compounds)):
+            raise ValueError(
+                f"Saved compound split for seed {seed} does not cover current compounds"
+            )
+        cluster_sets = [
+            set(cluster_groups[key]) for key in cluster_groups
+        ]
+        assert_split_disjoint(*cluster_sets)
+        plans[seed] = {
+            "seed": seed,
+            "gene_disjoint": gene_groups,
+            "compound_cluster": {**cluster_groups, **compound_groups},
+        }
+
+    expected_seeds = set(range(seed_count))
+    if set(plans) != expected_seeds:
+        raise ValueError(
+            "Saved split manifest seeds do not match the requested range: "
+            f"expected {sorted(expected_seeds)}, found {sorted(plans)}"
+        )
+    return plans
+
+
 def split_genes(
     genes: Sequence[str],
     *,
