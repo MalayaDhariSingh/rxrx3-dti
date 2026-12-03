@@ -1,0 +1,18 @@
+{
+  "permutations": 1000,
+  "seed": 42,
+  "tail_thresholds": [
+    10,
+    37
+  ],
+  "target_signal_bins": 4,
+  "compound_signal_bins": 3,
+  "proteasome_random_set_size": 12,
+  "proteasome_compounds": [
+    "MLN2238",
+    "MLN9708",
+    "Carfilzomib",
+    "Bortezomib"
+  ],
+  "rank_tie_method": "minimum/competition"
+}

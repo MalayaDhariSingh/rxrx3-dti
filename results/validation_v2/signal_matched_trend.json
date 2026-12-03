@@ -1,0 +1,15 @@
+{
+  "observed_medians_strictly_decrease": true,
+  "observed_spearman_rho": -1.0,
+  "null_mean_spearman_rho": -0.8719841995766062,
+  "null_spearman_95ci_lower": -1.0,
+  "null_spearman_95ci_upper": -0.39999999999999997,
+  "observed_high_minus_low_median_rank": -158.0,
+  "null_mean_high_minus_low_median_rank": -101.3915,
+  "null_high_minus_low_95ci_lower": -173.525,
+  "null_high_minus_low_95ci_upper": -30.0,
+  "empirical_lower_tail_p_for_high_minus_low": 0.060939060939060936,
+  "null_fraction_with_strictly_decreasing_medians": 0.518,
+  "improving_trend_beyond_signal_matched_null": false,
+  "trend_decision_rule": "The observed median rank must strictly decrease across target-signal bins and its high-minus-low contrast must be below the 2.5th percentile of the signal-matched null."
+}
