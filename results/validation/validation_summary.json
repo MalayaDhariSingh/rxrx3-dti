@@ -1,0 +1,118 @@
+{
+  "tie_summary": {
+    "n_compounds": 484,
+    "n_rank_one_compounds": 11,
+    "n_rank_one_with_exact_top_score_ties": 0,
+    "n_rank_one_with_unique_top_score": 11,
+    "n_compounds_with_tied_best_active_target_scores": 0,
+    "n_tied_best_active_target_gene_pairs": 0,
+    "n_tied_active_pairs_with_identical_knockout_profiles": 0,
+    "n_rank_one_tied_all_knockout_gene_pairs": 0,
+    "rank_tie_policy": "Competition/min rank: 1 + the number of knockout scores strictly greater than the best active-target score; exact ties share rank. If multiple active targets tie for best score, best_target is the alphabetically first label.",
+    "score_equality_policy": "Exact equality of the computed float64 cosine scores."
+  },
+  "permutation_summary": [
+    {
+      "group": "all_compounds",
+      "n_compounds": 484,
+      "observed_median_rank": 175.5,
+      "null_median_rank": 207.5,
+      "null_95ci_lower": 182.0,
+      "null_95ci_upper": 239.0125,
+      "observed_within_null_95ci": false
+    },
+    {
+      "group": "single_target",
+      "n_compounds": 203,
+      "observed_median_rank": 369.0,
+      "null_median_rank": 368.0,
+      "null_95ci_lower": 308.0,
+      "null_95ci_upper": 424.025,
+      "observed_within_null_95ci": true
+    }
+  ],
+  "signal_bins": [
+    {
+      "signal_bin": "(1.979, 2.996]",
+      "n_compounds": 122,
+      "signal_min": 1.979722113199549,
+      "signal_max": 2.995886250427956,
+      "median_target_signal": 2.7736059957016828,
+      "median_best_target_rank": 256.0
+    },
+    {
+      "signal_bin": "(2.996, 3.487]",
+      "n_compounds": 120,
+      "signal_min": 2.9961890714943684,
+      "signal_max": 3.483421260651399,
+      "median_target_signal": 3.120274514418912,
+      "median_best_target_rank": 190.0
+    },
+    {
+      "signal_bin": "(3.487, 4.82]",
+      "n_compounds": 123,
+      "signal_min": 3.4906345614782675,
+      "signal_max": 4.820399411866646,
+      "median_target_signal": 3.9963734580357753,
+      "median_best_target_rank": 163.0
+    },
+    {
+      "signal_bin": "(4.82, 39.126]",
+      "n_compounds": 119,
+      "signal_min": 4.828113301286437,
+      "signal_max": 39.12574723045858,
+      "median_target_signal": 6.27755387853973,
+      "median_best_target_rank": 98.0
+    }
+  ],
+  "proteasome_gene_gene": {
+    "psm_gene_count": 12,
+    "psm_pair_count": 66,
+    "median_pair_percentile": 0.9976634131913635,
+    "fraction_of_pairs_in_upper_5_percent": 0.8333333333333334,
+    "annotated_pair_summary": [
+      {
+        "source": "CORUM",
+        "n_psm_pairs": 66,
+        "n_annotated_psm_pairs": 55,
+        "n_annotated_pairs_in_upper_5_percent": 55,
+        "n_all_psm_pairs_in_upper_5_percent": 55
+      },
+      {
+        "source": "HuMAP",
+        "n_psm_pairs": 66,
+        "n_annotated_psm_pairs": 66,
+        "n_annotated_pairs_in_upper_5_percent": 55,
+        "n_all_psm_pairs_in_upper_5_percent": 55
+      },
+      {
+        "source": "Reactome",
+        "n_psm_pairs": 66,
+        "n_annotated_psm_pairs": 0,
+        "n_annotated_pairs_in_upper_5_percent": 0,
+        "n_all_psm_pairs_in_upper_5_percent": 55
+      },
+      {
+        "source": "SIGNOR",
+        "n_psm_pairs": 66,
+        "n_annotated_psm_pairs": 0,
+        "n_annotated_pairs_in_upper_5_percent": 0,
+        "n_all_psm_pairs_in_upper_5_percent": 55
+      },
+      {
+        "source": "StringDB",
+        "n_psm_pairs": 66,
+        "n_annotated_psm_pairs": 66,
+        "n_annotated_pairs_in_upper_5_percent": 55,
+        "n_all_psm_pairs_in_upper_5_percent": 55
+      }
+    ],
+    "separate_ixazomib_profile_names": []
+  },
+  "proteasome_compounds": {
+    "MLN2238": "PSMA1:348, PSMA3:368, PSMA4:692, PSMA5:419, PSMA6:328, PSMB1:366, PSMB2:361, PSMB3:216, PSMB4:294, PSMB5:345, PSMB7:440, PSMB8:591",
+    "MLN9708": "PSMA1:386, PSMA3:359, PSMA4:722, PSMA5:515, PSMA6:490, PSMB1:407, PSMB2:367, PSMB3:256, PSMB4:304, PSMB5:438, PSMB7:568, PSMB8:413",
+    "Carfilzomib": "PSMA1:319, PSMA3:486, PSMA4:690, PSMA5:362, PSMA6:439, PSMB1:230, PSMB2:237, PSMB3:174, PSMB4:252, PSMB5:192, PSMB7:326, PSMB8:413",
+    "Bortezomib": "PSMA1:411, PSMA3:263, PSMA4:691, PSMA5:548, PSMA6:444, PSMB1:363, PSMB2:269, PSMB3:164, PSMB4:394, PSMB5:354, PSMB7:314, PSMB8:353"
+  }
+}

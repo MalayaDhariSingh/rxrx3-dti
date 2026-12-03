@@ -162,6 +162,7 @@ python scripts/run_baseline.py --seeds 100
 python scripts/run_ablations.py
 python scripts/run_learned.py
 python scripts/run_analysis.py
+python scripts/run_validation.py
 python -m streamlit run app/app.py
 ```
 
@@ -169,6 +170,9 @@ The data download fetches metadata, embeddings, and annotations, not image
 shards. `make all` runs the automated test and full pipeline targets on systems
 with GNU Make. Generated figures and tables are written to `figures/` and
 `results/`; raw and processed data are locally cached and git-ignored.
+The validation script writes tie diagnostics, a 1,000-permutation null,
+proteasome comparisons, signal-bin summaries, and four validation figures to
+`results/validation/`.
 Per-phase design decisions are in [docs/decisions.md](docs/decisions.md).
 
 ## References

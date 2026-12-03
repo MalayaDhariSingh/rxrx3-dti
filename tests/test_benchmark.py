@@ -22,6 +22,7 @@ from rxrx3dti.learned_metric import (
     split_genes,
     train_two_tower,
 )
+from rxrx3dti.validation import gene_label_permutation_null, summarize_permutation_null
 
 
 def test_ap_auc_matches_ranked_example():
@@ -203,6 +204,42 @@ def test_demo_compounds_include_success_failure_and_median():
         "Failure": "failure",
         "Median": "median",
     }
+
+
+def test_gene_label_permutation_null_is_seeded_and_reports_both_groups():
+    scores = np.array(
+        [
+            [0.9, 0.6, 0.1, 0.0],
+            [0.1, 0.8, 0.4, 0.2],
+            [0.3, 0.2, 0.7, 0.1],
+        ]
+    )
+    targets = [[0], [1, 2], [2]]
+    first = gene_label_permutation_null(
+        scores,
+        targets,
+        n_permutations=25,
+        random_seed=11,
+    )
+    second = gene_label_permutation_null(
+        scores,
+        targets,
+        n_permutations=25,
+        random_seed=11,
+    )
+    pd.testing.assert_frame_equal(first, second)
+    assert first.columns.tolist() == [
+        "iteration",
+        "median_rank_all",
+        "median_rank_single_target",
+    ]
+    summary = summarize_permutation_null(
+        [1, 2, 3],
+        [1, 3],
+        first,
+    )
+    assert summary["group"].tolist() == ["all_compounds", "single_target"]
+    assert summary["n_compounds"].tolist() == [3, 2]
 
 
 def test_signal_concentration_strategies_use_signal_magnitude():

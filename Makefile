@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: setup test data baseline ablations learned analysis demo all
+.PHONY: setup test data baseline ablations learned analysis validation demo all
 
 setup:
 	$(PYTHON) -m pip install -e . -r requirements.txt
@@ -24,7 +24,10 @@ learned: ablations
 analysis: learned
 	$(PYTHON) scripts/run_analysis.py
 
+validation: analysis
+	$(PYTHON) scripts/run_validation.py
+
 demo:
 	$(PYTHON) -m streamlit run app/app.py
 
-all: test analysis
+all: test validation

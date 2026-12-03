@@ -1,0 +1,12 @@
+{
+  "n_compounds": 484,
+  "n_rank_one_compounds": 11,
+  "n_rank_one_with_exact_top_score_ties": 0,
+  "n_rank_one_with_unique_top_score": 11,
+  "n_compounds_with_tied_best_active_target_scores": 0,
+  "n_tied_best_active_target_gene_pairs": 0,
+  "n_tied_active_pairs_with_identical_knockout_profiles": 0,
+  "n_rank_one_tied_all_knockout_gene_pairs": 0,
+  "rank_tie_policy": "Competition/min rank: 1 + the number of knockout scores strictly greater than the best active-target score; exact ties share rank. If multiple active targets tie for best score, best_target is the alphabetically first label.",
+  "score_equality_policy": "Exact equality of the computed float64 cosine scores."
+}

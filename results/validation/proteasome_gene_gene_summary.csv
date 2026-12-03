@@ -1,0 +1,6 @@
+source,n_psm_pairs,n_annotated_psm_pairs,n_annotated_pairs_in_upper_5_percent,fraction_annotated_pairs_in_upper_5_percent,n_all_psm_pairs_in_upper_5_percent
+CORUM,66,55,55,1.0,55
+HuMAP,66,66,55,0.8333333333333334,55
+Reactome,66,0,0,,55
+SIGNOR,66,0,0,,55
+StringDB,66,66,55,0.8333333333333334,55

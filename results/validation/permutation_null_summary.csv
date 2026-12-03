@@ -1,0 +1,3 @@
+group,n_compounds,observed_median_rank,null_median_rank,null_95ci_lower,null_95ci_upper,observed_within_null_95ci
+all_compounds,484,175.5,207.5,182.0,239.0125,False
+single_target,203,369.0,368.0,308.0,424.025,True
