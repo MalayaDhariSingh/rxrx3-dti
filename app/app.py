@@ -11,10 +11,17 @@ import pandas as pd
 import streamlit as st
 
 from rxrx3dti.align import cosine_scores
-from rxrx3dti.analysis import compute_signal_magnitudes
+from rxrx3dti.analysis import compute_signal_magnitudes, select_demo_compounds
 from rxrx3dti.learned_metric import compound_features_by_strategy
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _apply_demo_pick() -> None:
+    label = st.session_state["demo_pick"]
+    st.session_state["compound"] = st.session_state[
+        "_demo_label_to_compound"
+    ][label]
 
 
 @st.cache_data
@@ -143,6 +150,7 @@ def main() -> None:
     best_path = ROOT / "results" / "best_pipeline.json"
     truth_path = ROOT / "data" / "raw" / "compound_gene_interactions.csv"
     coordinates_path = ROOT / "results" / "umap_coordinates.csv"
+    ranks_path = ROOT / "results" / "compound_retrieval_ranks.csv"
     if not best_path.exists():
         st.error("Missing results/best_pipeline.json. Run the ablation pipeline first.")
         st.stop()
@@ -166,18 +174,37 @@ def main() -> None:
     if not coordinates_path.exists():
         st.error("Missing cached UMAP coordinates. Run scripts/run_analysis.py first.")
         st.stop()
+    if not ranks_path.exists():
+        st.error("Missing compound retrieval ranks. Run scripts/run_analysis.py first.")
+        st.stop()
 
     features, metadata = load_processed(str(features_path), str(metadata_path))
     truth = load_truth(str(truth_path))
     coordinates = pd.read_csv(coordinates_path)
+    retrieval_ranks = pd.read_csv(ranks_path)
     compounds = sorted(
         metadata.loc[metadata["perturbation_type"].eq("COMPOUND"), "perturbation"]
         .astype(str)
         .unique()
     )
+    demo_compounds = select_demo_compounds(retrieval_ranks)
+    demo_labels = [f"{kind} — {name}" for kind, name in demo_compounds.items()]
+    demo_label_to_compound = dict(zip(demo_labels, demo_compounds.values(), strict=True))
+    st.session_state["_demo_label_to_compound"] = demo_label_to_compound
+    default_compound = demo_compounds["Success"]
+    if "compound" not in st.session_state or st.session_state["compound"] not in compounds:
+        st.session_state["compound"] = default_compound
+    if "demo_pick" not in st.session_state or st.session_state["demo_pick"] not in demo_labels:
+        st.session_state["demo_pick"] = demo_labels[0]
     left, right = st.columns([1, 2])
     with left:
-        compound = st.selectbox("Compound", compounds)
+        st.selectbox(
+            "Demo picks",
+            demo_labels,
+            key="demo_pick",
+            on_change=_apply_demo_pick,
+        )
+        compound = st.selectbox("Compound", compounds, key="compound")
         top_k = st.slider("Top-k gene profiles", min_value=5, max_value=50, value=15)
         st.write(
             {
@@ -205,7 +232,7 @@ def main() -> None:
                 }
             ),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         if not known_targets:
             st.info("No annotated active target is available for this compound.")

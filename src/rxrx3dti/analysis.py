@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +33,165 @@ def compute_signal_magnitudes(
         key = (str(row["perturbation"]), float(row["concentration"]))
         magnitudes[key] = float(np.linalg.norm(x[row_index] - centroid))
     return magnitudes
+
+
+def rank_known_targets(
+    scores_by_compound: Mapping[str, np.ndarray],
+    gene_names: Sequence[str],
+    truth: pd.DataFrame,
+    signal_magnitudes: Mapping[tuple[str, float], float],
+    *,
+    selected_concentration: float | None = None,
+    activity_threshold: float = 1000.0,
+) -> pd.DataFrame:
+    """Rank each compound's best active annotated target among all supplied genes."""
+    required = {"treatment", "gene_symbol", "nM_value"}
+    if not required.issubset(truth.columns):
+        raise ValueError(f"truth is missing columns: {sorted(required - set(truth.columns))}")
+    genes = list(map(str, gene_names))
+    if len(set(genes)) != len(genes):
+        raise ValueError("gene_names must contain unique knockout labels")
+    gene_indices = {gene: index for index, gene in enumerate(genes)}
+    active_truth = truth.loc[truth["nM_value"].le(activity_threshold)]
+    rows = []
+    for compound, group in active_truth.groupby("treatment", sort=True):
+        compound = str(compound)
+        if compound not in scores_by_compound:
+            continue
+        active_targets = sorted(
+            set(group["gene_symbol"].dropna().astype(str)) & gene_indices.keys()
+        )
+        if not active_targets:
+            continue
+        scores = np.asarray(scores_by_compound[compound], dtype=float)
+        if scores.shape != (len(genes),) or not np.isfinite(scores).all():
+            raise ValueError(f"Scores for {compound!r} must be finite and match gene_names")
+        best_target = min(
+            active_targets,
+            key=lambda gene: (-scores[gene_indices[gene]], gene),
+        )
+        best_score = scores[gene_indices[best_target]]
+        if selected_concentration is None:
+            available_magnitudes = [
+                magnitude
+                for (name, _), magnitude in signal_magnitudes.items()
+                if name == compound
+            ]
+            if not available_magnitudes:
+                raise ValueError(f"No signal magnitude is available for {compound!r}")
+            signal_magnitude = max(available_magnitudes)
+        else:
+            signal_key = (compound, float(selected_concentration))
+            if signal_key not in signal_magnitudes:
+                raise ValueError(
+                    f"No signal magnitude is available for {compound!r} at "
+                    f"{selected_concentration:g} µM"
+                )
+            signal_magnitude = signal_magnitudes[signal_key]
+        rows.append(
+            {
+                "compound": compound,
+                "n_known_targets": len(active_targets),
+                "best_target": best_target,
+                "best_target_rank": 1 + int(np.count_nonzero(scores > best_score)),
+                "signal_magnitude": float(signal_magnitude),
+            }
+        )
+    if not rows:
+        raise ValueError("No compounds have active annotated targets in the knockout set")
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "compound",
+            "n_known_targets",
+            "best_target",
+            "best_target_rank",
+            "signal_magnitude",
+        ],
+    ).sort_values(
+        ["best_target_rank", "compound"], ignore_index=True
+    )
+
+
+def compute_compound_retrieval_ranks(
+    features: np.ndarray,
+    metadata: pd.DataFrame,
+    truth: pd.DataFrame,
+    best_pipeline: Mapping[str, object],
+) -> pd.DataFrame:
+    """Score active targets against every non-control CRISPR profile."""
+    from rxrx3dti.benchmark import precompute_dti_scores
+
+    gene_mask = metadata["perturbation_type"].eq("CRISPR") & metadata[
+        "perturbation"
+    ].ne("EMPTY_control")
+    gene_names = sorted(metadata.loc[gene_mask, "perturbation"].astype(str).unique())
+    if not gene_names:
+        raise ValueError("No non-control CRISPR knockout profiles are available")
+    strategy = str(best_pipeline["strategy"])
+    similarity = str(best_pipeline["similarity"])
+    selected_concentration = best_pipeline.get("selected_concentration")
+    if selected_concentration is not None:
+        selected_concentration = float(selected_concentration)
+    signal_magnitudes = compute_signal_magnitudes(features, metadata)
+    scores_by_compound, scored_genes = precompute_dti_scores(
+        features,
+        metadata,
+        truth,
+        strategy=strategy,
+        similarity=similarity,
+        selected_concentration=selected_concentration,
+        signal_magnitudes=signal_magnitudes,
+        candidate_gene_pool=gene_names,
+    )
+    return rank_known_targets(
+        scores_by_compound,
+        scored_genes,
+        truth,
+        signal_magnitudes,
+        selected_concentration=selected_concentration,
+    )
+
+
+def select_demo_compounds(retrieval_ranks: pd.DataFrame) -> dict[str, str]:
+    """Choose distinct success, failure, and median-rank demo compounds."""
+    required = {
+        "compound",
+        "n_known_targets",
+        "best_target_rank",
+        "signal_magnitude",
+    }
+    if not required.issubset(retrieval_ranks.columns):
+        raise ValueError(
+            f"retrieval_ranks is missing columns: "
+            f"{sorted(required - set(retrieval_ranks.columns))}"
+        )
+    ranks = retrieval_ranks.dropna(subset=["best_target_rank", "signal_magnitude"])
+    if len(ranks) < 3:
+        raise ValueError("At least three ranked compounds are needed for demo picks")
+    successes = ranks.loc[ranks["n_known_targets"].eq(1)].sort_values(
+        ["best_target_rank", "signal_magnitude", "compound"],
+        ascending=[True, False, True],
+    )
+    if successes.empty:
+        raise ValueError("No best-retrieved compound has exactly one known active target")
+    success = str(successes.iloc[0]["compound"])
+    failures = ranks.loc[~ranks["compound"].astype(str).eq(success)].sort_values(
+        ["best_target_rank", "signal_magnitude", "compound"],
+        ascending=[False, False, True],
+    )
+    failure = str(failures.iloc[0]["compound"])
+    remaining = ranks.loc[
+        ~ranks["compound"].astype(str).isin({success, failure})
+    ].copy()
+    median_rank = ranks["best_target_rank"].median()
+    remaining["_median_distance"] = (
+        remaining["best_target_rank"] - median_rank
+    ).abs()
+    median = str(
+        remaining.sort_values(["_median_distance", "compound"]).iloc[0]["compound"]
+    )
+    return {"Success": success, "Failure": failure, "Median": median}
 
 
 def summarize_compound_performance(

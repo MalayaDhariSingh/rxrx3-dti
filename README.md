@@ -140,6 +140,14 @@ was selected from 120 variants without selection-adjusted intervals. Cold-start
 estimates use five seeds and remain limited by the number and distribution of
 held-out groups. UMAP is a visualization, not a validation metric.
 
+`scripts/run_analysis.py` also writes
+[compound_retrieval_ranks.csv](results/compound_retrieval_ranks.csv). It ranks
+each compound's best active annotated target against every non-control CRISPR
+knockout; ties share the best (competition) rank. Signal magnitude is measured
+at the selected 1.0 µM dose under the best pipeline. The Streamlit app defaults
+to the best-ranked compound with exactly one active target, and its “Demo
+picks” selector offers a success, worst-rank failure, and median-rank example.
+
 ## Reproduction
 
 Python 3.10+ is required. From the repository root, install the pinned project

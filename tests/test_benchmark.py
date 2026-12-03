@@ -4,6 +4,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from rxrx3dti.align import align_embeddings, cosine_scores
 from rxrx3dti.aggregate import perturbation_label
+from rxrx3dti.analysis import rank_known_targets, select_demo_compounds
 from rxrx3dti.benchmark import (
     compute_ap_auc,
     bootstrap_paired_difference,
@@ -161,6 +162,47 @@ def test_absolute_cosine_treats_opposite_vectors_as_similar():
     genes = np.array([[-1.0, 0.0]])
     assert cosine_scores(compound, genes, "cosine")[0, 0] == -1.0
     assert cosine_scores(compound, genes, "abs_cosine")[0, 0] == 1.0
+
+
+def test_known_target_rank_uses_active_targets_and_all_knockouts():
+    ranks = rank_known_targets(
+        {"C1": np.array([0.5, 0.9, 0.9, 0.3])},
+        ["G1", "G2", "G3", "G4"],
+        pd.DataFrame(
+            {
+                "treatment": ["C1", "C1", "C1", "C1"],
+                "gene_symbol": ["G2", "G3", "G4", "NOT_IN_MAP"],
+                "nM_value": [900.0, 1000.0, 1001.0, 100.0],
+            }
+        ),
+        {("C1", 1.0): 2.5},
+        selected_concentration=1.0,
+    )
+    assert ranks.to_dict(orient="records") == [
+        {
+            "compound": "C1",
+            "n_known_targets": 2,
+            "best_target": "G2",
+            "best_target_rank": 1,
+            "signal_magnitude": 2.5,
+        }
+    ]
+
+
+def test_demo_compounds_include_success_failure_and_median():
+    ranks = pd.DataFrame(
+        {
+            "compound": ["success", "failure", "median"],
+            "n_known_targets": [1, 2, 1],
+            "best_target_rank": [1, 10, 5],
+            "signal_magnitude": [2.0, 9.0, 4.0],
+        }
+    )
+    assert select_demo_compounds(ranks) == {
+        "Success": "success",
+        "Failure": "failure",
+        "Median": "median",
+    }
 
 
 def test_signal_concentration_strategies_use_signal_magnitude():

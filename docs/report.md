@@ -129,6 +129,10 @@ the misses. The ranked lists are available in
 [top_20_successes.csv](../results/top_20_successes.csv) and
 [top_20_failures.csv](../results/top_20_failures.csv). The annotation has no
 target-class field; consequently, there is no target-class stratification.
+The best active-target rank among all knockout profiles, alongside the number
+of active targets and selected-dose signal magnitude, is recorded for each
+eligible compound in
+[compound_retrieval_ranks.csv](../results/compound_retrieval_ranks.csv).
 
 ![Signal magnitude versus retrieval](../figures/signal_magnitude_vs_success.png)
 

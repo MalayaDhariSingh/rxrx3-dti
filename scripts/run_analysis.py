@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from rxrx3dti.analysis import (
+    compute_compound_retrieval_ranks,
     compute_signal_magnitudes,
     plot_baseline_vs_improved,
     plot_learned_cold_start,
@@ -86,6 +87,35 @@ def main() -> None:
         truth,
         signal_magnitudes,
     )
+    retrieval_ranks = compute_compound_retrieval_ranks(
+        features,
+        metadata,
+        truth,
+        best,
+    )
+    retrieval_ranks.to_csv(output_dir / "compound_retrieval_ranks.csv", index=False)
+    print("\nTop 10 best-retrieved compounds (lowest active-target rank):")
+    print(retrieval_ranks.head(10).to_string(index=False))
+    print("\n10 worst-ranked compounds with the highest signal magnitude:")
+    print(
+        retrieval_ranks.sort_values(
+            ["best_target_rank", "signal_magnitude", "compound"],
+            ascending=[False, False, True],
+        )
+        .head(10)
+        .to_string(index=False)
+    )
+    median_rank = retrieval_ranks["best_target_rank"].median()
+    near_median = (
+        retrieval_ranks.assign(
+            _median_distance=(retrieval_ranks["best_target_rank"] - median_rank).abs()
+        )
+        .sort_values(["_median_distance", "compound"])
+        .head(5)
+        .drop(columns="_median_distance")
+    )
+    print(f"\n5 compounds nearest the median best-target rank ({median_rank:g}):")
+    print(near_median.to_string(index=False))
     compound_summary.to_csv(output_dir / "compound_analysis.csv", index=False)
     write_top_compounds(compound_summary, output_dir)
     signal_relation = plot_signal_vs_success(
