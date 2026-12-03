@@ -215,6 +215,12 @@ def plot_learned_cold_start(
         subset = runs.loc[runs["split"].eq(split_name)]
         grouped = subset.groupby("method")["mean_average_precision"].agg(["mean", "std"])
         names = grouped.index.tolist()
+        display_names = {
+            "best_phase2": "Best Phase 2",
+            "two_tower": "Two-tower",
+            "random": "Random",
+            "popularity": "Popularity",
+        }
         palette = {
             "best_phase2": "#526b8e",
             "two_tower": "#d88450",
@@ -222,7 +228,7 @@ def plot_learned_cold_start(
             "popularity": "#9073a8",
         }
         axis.bar(
-            names,
+            [display_names[name] for name in names],
             grouped["mean"],
             yerr=grouped["std"].fillna(0),
             capsize=4,
@@ -247,7 +253,6 @@ def plot_umap(
 ) -> pd.DataFrame:
     """Fit a fixed-seed UMAP to control, gene, and mean-compound profiles."""
     import matplotlib.pyplot as plt
-    import seaborn as sns
     import umap
 
     from rxrx3dti.learned_metric import compound_features_by_strategy
@@ -296,19 +301,34 @@ def plot_umap(
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     figure, axis = plt.subplots(figsize=(8, 6))
-    sns.scatterplot(
-        data=result,
-        x="umap_1",
-        y="umap_2",
-        hue="type",
-        alpha=0.65,
-        s=18,
-        linewidth=0,
-        ax=axis,
+    palette = {"gene": "#4778a8", "compound": "#d68b45", "control": "#59636e"}
+    for kind in ("gene", "compound"):
+        subset = result.loc[result["type"].eq(kind)]
+        axis.scatter(
+            subset["umap_1"],
+            subset["umap_2"],
+            s=18,
+            alpha=0.65,
+            c=palette[kind],
+            linewidths=0,
+            label=kind,
+        )
+    control = result.loc[result["type"].eq("control")]
+    axis.scatter(
+        control["umap_1"],
+        control["umap_2"],
+        s=100,
+        marker="*",
+        c=palette["control"],
+        edgecolors="white",
+        linewidths=0.7,
+        label="control centroid",
+        zorder=3,
     )
     axis.set_title("RxRx3-core OpenPhenom profiles (UMAP)")
     axis.set_xlabel("UMAP 1")
     axis.set_ylabel("UMAP 2")
+    axis.legend(title="Profile type")
     figure.tight_layout()
     figure.savefig(output, dpi=180)
     plt.close(figure)

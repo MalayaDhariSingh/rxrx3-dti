@@ -1,0 +1,374 @@
+{
+  "best_phase2_pipeline": {
+    "alignment": "pca_cs",
+    "mode": "pca_cs",
+    "batch_col": "experiment_name",
+    "strategy": "single",
+    "concentration": "single_1",
+    "similarity": "cosine",
+    "selected_concentration": 1.0,
+    "n_compounds": 484,
+    "mean_average_precision": 0.26471370738849476,
+    "ap_ci_lower": 0.24450504306022908,
+    "ap_ci_upper": 0.28545969906422386,
+    "median_average_precision": 0.17745215311004783,
+    "mean_auc_roc": 0.5342858521350262,
+    "auc_ci_lower": 0.5112783374052186,
+    "auc_ci_upper": 0.5566997630920072,
+    "median_auc_roc": 0.525
+  },
+  "matched_negative_sampling_seed": 42,
+  "baseline_macro_ap_mean": 0.24696930513653836,
+  "baseline_macro_ap_95ci": [
+    0.2282786590104076,
+    0.26593227773320294
+  ],
+  "best_phase2_macro_ap_mean": 0.26471370738849476,
+  "best_phase2_macro_ap_95ci": [
+    0.24410918841159043,
+    0.28550307222228255
+  ],
+  "best_minus_baseline_paired_ap_difference": 0.017744402251956382,
+  "paired_ap_difference_95ci": [
+    -0.0013415893365187148,
+    0.03792113744585192
+  ],
+  "paired_compound_count": 484,
+  "phase2_selection_note": "The selected configuration is the maximum among 120 settings; compound-bootstrap intervals do not adjust for this selection.",
+  "signal_magnitude_spearman": {
+    "n": 484,
+    "spearman_rho": 0.1302874112714644,
+    "p_value": 0.004089699131916494
+  },
+  "annotated_target_count_spearman": {
+    "n": 484,
+    "spearman_rho": 0.3055749484122653,
+    "p_value": 6.407827998130726e-12
+  },
+  "target_class_breakdown": "Skipped: the official compound-target annotation has no target-class field.",
+  "top_successes": [
+    {
+      "compound": "RG-7112",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 125.33434223255587,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Tipifarnib",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 39.4542886995727,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "GSK2982772",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.025,
+      "max_signal_magnitude": 10.68601404757782,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Argatroban Monohydrate",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.0025,
+      "max_signal_magnitude": 9.932067766189958,
+      "annotated_target_count": 3
+    },
+    {
+      "compound": "GSK461364",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 67.98457795038865,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "GDC-0349",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 23.136037955636773,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "fluspirilene",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.25,
+      "max_signal_magnitude": 9.755451925050707,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Memantine",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.25,
+      "max_signal_magnitude": 18.16668075474038,
+      "annotated_target_count": 4
+    },
+    {
+      "compound": "Ripasudil (K-115) hydrochloride dihydrate",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 21.292203334274756,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "Fingolimod",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 87.68014878462823,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Vismodegib",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.1,
+      "max_signal_magnitude": 23.959732951149903,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "CHIR-124",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 43.98316673050402,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "CPI-203",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 27.447192062321456,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Fasudil",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 15.202171553534574,
+      "annotated_target_count": 4
+    },
+    {
+      "compound": "ambenonium",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 0.01,
+      "max_signal_magnitude": 10.747202576203795,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "Naratriptan",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 2.5,
+      "max_signal_magnitude": 12.079902766196529,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "GSK256066",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 12.023230185669266,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "LB42708",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 1.0,
+      "max_signal_magnitude": 12.470994113943023,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "LY-364947",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 20.1756839858819,
+      "annotated_target_count": 3
+    },
+    {
+      "compound": "SLx-2119",
+      "average_precision": 1.0,
+      "auc_roc": 1.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 16.937404351802765,
+      "annotated_target_count": 2
+    }
+  ],
+  "top_failures": [
+    {
+      "compound": "bunazosin",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.1,
+      "max_signal_magnitude": 11.579054423839713,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Phloretin",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 22.248588481191348,
+      "annotated_target_count": 5
+    },
+    {
+      "compound": "INT-747",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.0025,
+      "max_signal_magnitude": 22.739072309111062,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Quinapril",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.25,
+      "max_signal_magnitude": 10.850635471235735,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "Reserpine",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 24.435501308389377,
+      "annotated_target_count": 5
+    },
+    {
+      "compound": "Colchicine",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.1,
+      "max_signal_magnitude": 41.152693299999676,
+      "annotated_target_count": 7
+    },
+    {
+      "compound": "Tolmetin",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.0025,
+      "max_signal_magnitude": 25.51994427115361,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "atovaquone",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 1.0,
+      "max_signal_magnitude": 11.211246869159648,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "bicalutamide",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 29.000146535191604,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "zofenopril-calcium",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 1.0,
+      "max_signal_magnitude": 10.415697636378654,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "Anastrozole",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.0025,
+      "max_signal_magnitude": 37.441313412213724,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "DDR1-IN-1",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 13.11202611324202,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "rivaroxaban",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 19.86881361091443,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "Naproxen",
+      "average_precision": 0.0476190476190476,
+      "auc_roc": 0.0,
+      "strongest_signal_concentration": 0.0025,
+      "max_signal_magnitude": 71.0540425429114,
+      "annotated_target_count": 5
+    },
+    {
+      "compound": "Darifenacin",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 0.025,
+      "max_signal_magnitude": 29.699050335984385,
+      "annotated_target_count": 4
+    },
+    {
+      "compound": "fluocinonide",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 0.25,
+      "max_signal_magnitude": 9.919811324041747,
+      "annotated_target_count": 1
+    },
+    {
+      "compound": "simvastatin",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 15.72958084247449,
+      "annotated_target_count": 3
+    },
+    {
+      "compound": "Betrixaban",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 23.989063470707947,
+      "annotated_target_count": 3
+    },
+    {
+      "compound": "Vidarabine",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 1.0,
+      "max_signal_magnitude": 12.318466443291427,
+      "annotated_target_count": 2
+    },
+    {
+      "compound": "Telmisartan",
+      "average_precision": 0.05,
+      "auc_roc": 0.05,
+      "strongest_signal_concentration": 10.0,
+      "max_signal_magnitude": 15.249327635411417,
+      "annotated_target_count": 5
+    }
+  ],
+  "umap_entities": 2410
+}
