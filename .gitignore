@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+data/raw/
+data/processed/
+data/cache/
+models/
+*.py[cod]
+*.egg-info/
+.streamlit/
