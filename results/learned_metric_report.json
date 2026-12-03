@@ -1,0 +1,24 @@
+{
+  "seed_count": 5,
+  "epochs": 40,
+  "compound_cluster_similarity_threshold": 0.98,
+  "model": "TwoTowerMetric, hidden_dim=128, output_dim=64, InfoNCE temperature=0.07, 8 sampled negatives",
+  "feature_scalers": "Fit only on training compounds and training genes",
+  "validation_selection": "Best Phase 2 configuration chosen on validation groups for each seed/split; test labels are not used",
+  "comparisons": {
+    "compound_cluster": {
+      "paired_mean_ap_difference_two_tower_minus_phase2": 0.04141831669769687,
+      "paired_difference_95ci_lower": 0.01199195125168958,
+      "paired_difference_95ci_upper": 0.07084468214370415,
+      "seeds": 5,
+      "ci_excludes_zero_in_favor_of_model": true
+    },
+    "gene_disjoint": {
+      "paired_mean_ap_difference_two_tower_minus_phase2": -0.012058770866331609,
+      "paired_difference_95ci_lower": -0.05431777993585981,
+      "paired_difference_95ci_upper": 0.030200238203196596,
+      "seeds": 5,
+      "ci_excludes_zero_in_favor_of_model": false
+    }
+  }
+}
